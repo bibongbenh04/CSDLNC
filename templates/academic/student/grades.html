@@ -1,0 +1,194 @@
+{% extends 'academic/base.html' %}
+
+{% block title %}Xem điểm - Sinh viên{% endblock %}
+{% block page_title %}Xem điểm của tôi{% endblock %}
+
+{% block content %}
+<div class="container py-6">
+    <style>
+        .grades-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            margin-top: 32px;
+        }
+        
+        .grade-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        
+        .grade-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            border-color: #0ea5e9;
+        }
+        
+        .grade-header {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: white;
+            padding: 20px;
+            border-bottom: 3px solid #0284c7;
+        }
+        
+        .grade-subject {
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+        
+        .grade-body {
+            padding: 20px;
+        }
+        
+        .score-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .score-item {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 3px solid #0ea5e9;
+        }
+        
+        .score-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        
+        .score-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        
+        .final-score {
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .final-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .final-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #10b981;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .detail-link {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .detail-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        
+        .empty-state-text {
+            font-size: 18px;
+            color: #64748b;
+            font-weight: 500;
+        }
+    </style>
+
+    {% if grades %}
+        <div class="grades-container">
+            {% for grade in grades %}
+            <div class="grade-card">
+                <div class="grade-header">
+                    <div class="grade-subject">{{ grade.TENMH }}</div>
+                </div>
+                <div class="grade-body">
+                    <div class="score-grid">
+                        <div class="score-item">
+                            <div class="score-label">Điểm CC</div>
+                            <div class="score-value">{{ grade.DIEM_CC }}</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-label">Điểm GK</div>
+                            <div class="score-value">{{ grade.DIEM_GK }}</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-label">Điểm CK</div>
+                            <div class="score-value">{{ grade.DIEM_CK }}</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-label">Điểm TK</div>
+                            <div class="score-value">
+                                {% if grade.DIEM_TK != 'N/A' %}
+                                    {{ grade.DIEM_TK }}
+                                {% else %}
+                                    <span style="opacity: 0.5; font-size: 14px;">N/A</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if grade.DIEM_TK != 'N/A' %}
+                    <div class="final-score">
+                        <span class="final-label">Điểm tổng kết</span>
+                        <span class="final-value">{{ grade.DIEM_TK }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    <a href="{% url 'grade_detail' grade.MALTC grade.MASV %}" class="detail-link">
+                        Xem chi tiết →
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📊</div>
+            <div class="empty-state-text">Chưa có điểm nào</div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

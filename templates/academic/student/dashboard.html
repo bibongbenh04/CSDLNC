@@ -1,0 +1,283 @@
+{% extends 'academic/base.html' %}
+
+{% block title %}Bảng điều khiển - Sinh viên{% endblock %}
+{% block page_title %}Bảng điều khiển{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-light: #3b82f6;
+    --primary-dark: #1e40af;
+    --secondary: #06b6d4;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --neutral-50: #f9fafb;
+    --neutral-100: #f3f4f6;
+    --neutral-200: #e5e7eb;
+    --neutral-300: #d1d5db;
+    --neutral-400: #9ca3af;
+    --neutral-500: #6b7280;
+    --neutral-600: #4b5563;
+    --neutral-700: #374151;
+    --neutral-800: #1f2937;
+    --neutral-900: #111827;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background-color: var(--neutral-50);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    color: var(--neutral-700);
+  }
+
+  .content-wrapper {
+    padding: 2rem;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--neutral-200);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card:hover {
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    border-color: var(--primary-light);
+    transform: translateY(-2px);
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+  }
+
+  .stat-card.accent-1::before {
+    background: linear-gradient(90deg, #2563eb, #3b82f6);
+  }
+
+  .stat-card.accent-2::before {
+    background: linear-gradient(90deg, #06b6d4, #14b8a6);
+  }
+
+  .stat-card.accent-3::before {
+    background: linear-gradient(90deg, #10b981, #34d399);
+  }
+
+  .stat-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .stat-info h3 {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--neutral-500);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-card.accent-2 .stat-value {
+    color: var(--secondary);
+  }
+
+  .stat-card.accent-3 .stat-value {
+    color: var(--success);
+  }
+
+  .stat-subtext {
+    font-size: 0.875rem;
+    color: var(--neutral-500);
+  }
+
+  .stat-icon {
+    font-size: 2.5rem;
+    opacity: 0.1;
+    color: var(--primary);
+  }
+
+  .stat-card.accent-2 .stat-icon {
+    color: var(--secondary);
+  }
+
+  .stat-card.accent-3 .stat-icon {
+    color: var(--success);
+  }
+
+  .info-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--neutral-200);
+    overflow: hidden;
+  }
+
+  .info-card-header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    padding: 1.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .info-card-body {
+    padding: 1.5rem;
+  }
+
+  .info-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .info-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .info-item {
+    border-bottom: 1px solid var(--neutral-100);
+    padding-bottom: 1rem;
+  }
+
+  .info-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .info-label {
+    font-size: 0.875rem;
+    color: var(--neutral-500);
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .info-value {
+    font-size: 1rem;
+    color: var(--neutral-900);
+    font-weight: 600;
+  }
+
+  @media (max-width: 768px) {
+    .content-wrapper {
+      padding: 1rem;
+    }
+
+    .stats-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+    }
+
+    .info-row {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+</style>
+
+<div class="content-wrapper">
+  <!-- STATS CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card accent-1">
+      <div class="stat-content">
+        <div class="stat-info">
+          <h3>Lớp học</h3>
+          <div class="stat-value">{{ lop.TENLOP }}</div>
+          <p class="stat-subtext">Lớp chính của bạn</p>
+        </div>
+        <div class="stat-icon">👥</div>
+      </div>
+    </div>
+
+    <div class="stat-card accent-2">
+      <div class="stat-content">
+        <div class="stat-info">
+          <h3>Đã đăng ký</h3>
+          <div class="stat-value">{{ dky_count }}</div>
+          <p class="stat-subtext">Môn học</p>
+        </div>
+        <div class="stat-icon">📚</div>
+      </div>
+    </div>
+
+    <div class="stat-card accent-3">
+      <div class="stat-content">
+        <div class="stat-info">
+          <h3>Điểm TB</h3>
+          <div class="stat-value">{{ diem_tb }}</div>
+          <p class="stat-subtext">Điểm trung bình</p>
+        </div>
+        <div class="stat-icon">⭐</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDENT INFO -->
+  <div class="info-card">
+    <div class="info-card-header">
+      <i class="bi bi-person-circle"></i> Thông tin sinh viên
+    </div>
+    <div class="info-card-body">
+      <div class="info-row">
+        <div class="info-item">
+          <div class="info-label">MSSV</div>
+          <div class="info-value">{{ sinhvien.MASV }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Họ tên</div>
+          <div class="info-value">{{ sinhvien.hoten }}</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-item">
+          <div class="info-label">Giới tính</div>
+          <div class="info-value">{% if sinhvien.PHAI %}Nữ{% else %}Nam{% endif %}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Địa chỉ</div>
+          <div class="info-value">{{ sinhvien.DIACHI }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

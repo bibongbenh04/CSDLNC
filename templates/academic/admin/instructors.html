@@ -1,0 +1,49 @@
+{% extends 'academic/base.html' %}
+
+{% block title %}Quản lý giảng viên{% endblock %}
+{% block page_title %}Quản lý giảng viên{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Danh sách giảng viên</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="mb-3">
+            <div class="input-group">
+                <input type="text" name="search" class="form-control" placeholder="Tìm kiếm..." value="{{ search_query }}">
+                <button class="btn btn-primary" type="submit">Tìm</button>
+            </div>
+        </form>
+        
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>MAGV</th>
+                        <th>Họ tên</th>
+                        <th>Khoa</th>
+                        <th>Chuyên môn</th>
+                        <th>Học vị</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for instructor in instructors %}
+                    <tr>
+                        <td>{{ instructor.MAGV }}</td>
+                        <td>{{ instructor.hoten }}</td>
+                        <td>{{ instructor.MAKHOA.TENKHOA }}</td>
+                        <td>{{ instructor.CHUYENMON }}</td>
+                        <td>{{ instructor.HOCVI|default:"N/A" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">Không tìm thấy giảng viên nào</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

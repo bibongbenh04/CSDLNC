@@ -1,0 +1,318 @@
+{% extends 'academic/base.html' %}
+{% load static %}
+
+{% block page_title %}Giao tài liệu lớp {{ ltc.MAMH.TENMH }}{% endblock %}
+
+{% block content %}
+<style>
+    .upload-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 12px;
+        padding: 32px;
+        margin-bottom: 32px;
+        box-shadow: 0 12px 30px rgba(102, 126, 234, 0.15);
+    }
+
+    .upload-section h5 {
+        margin-bottom: 24px;
+        font-weight: 700;
+    }
+
+    .file-input-wrapper {
+        margin-bottom: 20px;
+    }
+
+    .file-input-label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 12px;
+        font-size: 14px;
+    }
+
+    .file-input-custom {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px dashed rgba(255, 255, 255, 0.3);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .file-input-custom:hover {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .file-input-custom input[type="file"] {
+        display: none;
+    }
+
+    .file-input-icon {
+        font-size: 24px;
+    }
+
+    .file-input-text {
+        flex: 1;
+        font-size: 14px;
+    }
+
+    .upload-btn {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 14px;
+    }
+
+    .upload-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .materials-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+
+    .material-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .material-card:hover {
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+        border-color: #667eea;
+        transform: translateY(-4px);
+    }
+
+    .material-icon {
+        width: 100%;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f3e7e9 0%, #e7d4dc 100%);
+        color: #667eea;
+        font-size: 32px;
+    }
+
+    .material-card.video .material-icon {
+        background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+        color: #0284c7;
+    }
+
+    .material-info {
+        padding: 16px;
+    }
+
+    .material-name {
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 8px;
+        word-break: break-word;
+        font-size: 14px;
+    }
+
+    .material-type {
+        font-size: 12px;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 12px;
+    }
+
+    .material-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .material-btn {
+        flex: 1;
+        padding: 8px 12px;
+        border: none;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .material-btn-view {
+        background: #e0e7ff;
+        color: #667eea;
+    }
+
+    .material-btn-view:hover {
+        background: #c7d2fe;
+    }
+
+    .material-btn-delete {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .material-btn-delete:hover {
+        background: #fecaca;
+    }
+
+    .empty-materials {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6b7280;
+    }
+
+    .empty-icon {
+        font-size: 48px;
+        margin-bottom: 16px;
+        opacity: 0.5;
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 24px;
+    }
+</style>
+
+<div id="message-container" class="position-fixed top-0 start-50 translate-middle-x w-50 mt-3" style="z-index: 1050;">
+</div>
+
+<!-- Upload Section -->
+<div class="upload-section">
+    <h5><i class="fas fa-cloud-upload-alt me-2"></i>Upload tài liệu cho lớp {{ ltc.MAMH.TENMH }}</h5>
+    <form action="" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="MAMH" value="{{ ltc.MAMH.MAMH }}">
+        <input type="hidden" name="loptc_id" value="{{ ltc.id }}">
+
+        <div class="file-input-wrapper">
+            <label class="file-input-label">Chọn file PDF</label>
+            <label class="file-input-custom">
+                <i class="fas fa-file-pdf file-input-icon"></i>
+                <span class="file-input-text">Kéo thả hoặc nhấp để chọn PDF</span>
+                <input type="file" name="pdf_files" multiple accept="application/pdf">
+            </label>
+        </div>
+
+        <div class="file-input-wrapper">
+            <label class="file-input-label">Chọn video (MP4)</label>
+            <label class="file-input-custom">
+                <i class="fas fa-film file-input-icon"></i>
+                <span class="file-input-text">Kéo thả hoặc nhấp để chọn video</span>
+                <input type="file" name="video_files" multiple accept="video/mp4">
+            </label>
+        </div>
+
+        <button class="upload-btn" type="submit">
+            <i class="fas fa-upload me-2"></i> Upload tài liệu
+        </button>
+    </form>
+</div>
+
+<!-- Materials Section -->
+<div class="mb-4">
+    <h5 class="section-title"><i class="fas fa-book me-2"></i>Danh sách tài liệu đã upload</h5>
+
+    {% if uploaded_files %}
+    <div class="materials-grid">
+        {% for f in uploaded_files %}
+        <div class="material-card {% if f.FileType == 'video' %}video{% endif %}">
+            <div class="material-icon">
+                {% if f.FileType == 'pdf' %}
+                <i class="fas fa-file-pdf"></i>
+                {% else %}
+                <i class="fas fa-play"></i>
+                {% endif %}
+            </div>
+            <div class="material-info">
+                <div class="material-name" title="{{ f.FileName }}">{{ f.FileName }}</div>
+                <div class="material-type">
+                    {% if f.FileType == 'pdf' %}PDF{% else %}Video MP4{% endif %}
+                </div>
+                <div class="material-actions">
+                    <a href="{% url 'download_tailieu' mongo_id=f.MongoID %}" target="_blank"
+                        class="material-btn material-btn-view">
+                        <i class="fas fa-eye"></i> Xem
+                    </a>
+                    <button class="material-btn material-btn-delete delete-file-btn" data-mongoid="{{ f.MongoID }}">
+                        <i class="fas fa-trash"></i> Xóa
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-materials">
+        <div class="empty-icon">
+            <i class="fas fa-folder-open"></i>
+        </div>
+        <p>Chưa có tài liệu nào được upload. Hãy thêm tài liệu cho lớp của bạn!</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function showMessage(message, type = 'success') {
+        const container = document.getElementById('message-container');
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+        alertDiv.role = 'alert';
+        alertDiv.innerHTML = message + '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
+        container.appendChild(alertDiv);
+
+        setTimeout(() => {
+            alertDiv.classList.remove('show');
+            alertDiv.classList.add('hide');
+            setTimeout(() => alertDiv.remove(), 500);
+        }, 3000);
+    }
+
+    document.querySelectorAll('.delete-file-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            if (!confirm('Bạn có chắc muốn xóa file này?')) return;
+
+            const mongoId = this.dataset.mongoid;
+            const btnEl = this;
+
+            const formData = new FormData();
+            formData.append('mongo_id', mongoId);
+
+            fetch('{% url "delete_tailieu" %}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: formData
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        btnEl.closest('.material-card').remove();
+                        showMessage('Xóa file thành công', 'success');
+                    } else {
+                        showMessage(`Lỗi: ${data.error}`, 'danger');
+                    }
+                });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,389 @@
+{% extends 'academic/base.html' %}
+
+{% block title %}Quản lý điểm - Giảng viên{% endblock %}
+{% block page_title %}Quản lý điểm{% endblock %}
+
+{% block content %}
+<style>
+    .class-section {
+        margin-bottom: 32px;
+    }
+
+    .class-title-bar {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px 24px;
+        border-radius: 12px 12px 0 0;
+        margin-bottom: 0;
+    }
+
+    .class-title-bar h5 {
+        margin: 0;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .table-wrapper {
+        background: white;
+        border-radius: 0 0 12px 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .table {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .table thead {
+        background: #f9fafb;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .table th {
+        font-weight: 700;
+        color: #374151;
+        padding: 16px 12px;
+        text-transform: uppercase;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+    }
+
+    .table tbody tr {
+        border-bottom: 1px solid #e5e7eb;
+        transition: background-color 0.3s ease;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f9fafb;
+    }
+
+    .table td {
+        padding: 16px 12px;
+        vertical-align: middle;
+    }
+
+    .student-name {
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    .score-column {
+        min-width: 180px;
+    }
+
+    .score-input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .score-input {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        font-size: 13px;
+        transition: all 0.3s ease;
+    }
+
+    .score-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .file-input-btn {
+        width: 100%;
+        padding: 6px 10px;
+        background: #f3f4f6;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 11px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: #374151;
+    }
+
+    .file-input-btn:hover {
+        background: #e5e7eb;
+        border-color: #9ca3af;
+    }
+
+    .file-input-btn input {
+        display: none;
+    }
+
+    .pdf-link-btn {
+        width: 100%;
+        padding: 6px 10px;
+        background: #e0e7ff;
+        color: #667eea;
+        border: none;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: block;
+        transition: all 0.3s ease;
+    }
+
+    .pdf-link-btn:hover {
+        background: #c7d2fe;
+        color: #5a67d8;
+    }
+
+    .action-btn {
+        padding: 8px 16px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #6b7280;
+    }
+
+    .empty-icon {
+        font-size: 40px;
+        margin-bottom: 12px;
+        opacity: 0.5;
+    }
+
+    .responsive-table {
+        overflow-x: auto;
+    }
+
+    @media (max-width: 1200px) {
+        .score-column {
+            min-width: 150px;
+        }
+
+        .table th, .table td {
+            padding: 12px 8px;
+            font-size: 12px;
+        }
+    }
+</style>
+
+<div id="message-container" class="position-fixed top-0 start-50 translate-middle-x w-50 mt-3" style="z-index: 1050;"></div>
+
+{% for class in classes_with_students %}
+<div class="class-section">
+    <div class="class-title-bar">
+        <h5>
+            <i class="fas fa-book-reader"></i>
+            {{ class.TENMH }}
+        </h5>
+    </div>
+    <div class="table-wrapper">
+        {% if class.students %}
+        <div class="responsive-table">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>MSSV</th>
+                        <th>Họ tên</th>
+                        <th colspan="3" style="text-align: center;">Điểm</th>
+                        <th>Hành động</th>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e5e7eb;">
+                        <th colspan="2"></th>
+                        <th style="text-align: center; font-weight: 600;">CC</th>
+                        <th style="text-align: center; font-weight: 600;">GK</th>
+                        <th style="text-align: center; font-weight: 600;">CK</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in class.students %}
+                    <tr>
+                        <td><strong>{{ student.MASV }}</strong></td>
+                        <td class="student-name">{{ student.HOTEN }}</td>
+
+                        <!-- CC Score -->
+                        <td class="score-column">
+                            <div class="score-input-group">
+                                <input type="number" class="score-input diem-input" min="0" max="10" step="0.1"
+                                    value="{{ student.DIEM_CC }}" data-maltc="{{ class.MALTC }}"
+                                    data-masv="{{ student.MASV }}" data-type="cc" placeholder="0-10">
+                                <label class="file-input-btn">
+                                    <i class="fas fa-upload me-1"></i>Upload PDF
+                                    <input type="file" class="file-upload" data-maltc="{{ class.MALTC }}" 
+                                        data-masv="{{ student.MASV }}" data-type="cc" accept="application/pdf">
+                                </label>
+                                {% if student.DIEM_CC_MongoID %}
+                                <a href="{% url 'download_pdf' mongo_id=student.DIEM_CC_MongoID %}" target="_blank" class="pdf-link-btn">
+                                    <i class="fas fa-eye me-1"></i>Xem PDF
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <!-- GK Score -->
+                        <td class="score-column">
+                            <div class="score-input-group">
+                                <input type="number" class="score-input diem-input" min="0" max="10" step="0.1"
+                                    value="{{ student.DIEM_GK }}" data-maltc="{{ class.MALTC }}"
+                                    data-masv="{{ student.MASV }}" data-type="gk" placeholder="0-10">
+                                <label class="file-input-btn">
+                                    <i class="fas fa-upload me-1"></i>Upload PDF
+                                    <input type="file" class="file-upload" data-maltc="{{ class.MALTC }}" 
+                                        data-masv="{{ student.MASV }}" data-type="gk" accept="application/pdf">
+                                </label>
+                                {% if student.DIEM_GK_MongoID %}
+                                <a href="{% url 'download_pdf' mongo_id=student.DIEM_GK_MongoID %}" target="_blank" class="pdf-link-btn">
+                                    <i class="fas fa-eye me-1"></i>Xem PDF
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <!-- CK Score -->
+                        <td class="score-column">
+                            <div class="score-input-group">
+                                <input type="number" class="score-input diem-input" min="0" max="10" step="0.1"
+                                    value="{{ student.DIEM_CK }}" data-maltc="{{ class.MALTC }}"
+                                    data-masv="{{ student.MASV }}" data-type="ck" placeholder="0-10">
+                                <label class="file-input-btn">
+                                    <i class="fas fa-upload me-1"></i>Upload PDF
+                                    <input type="file" class="file-upload" data-maltc="{{ class.MALTC }}" 
+                                        data-masv="{{ student.MASV }}" data-type="ck" accept="application/pdf">
+                                </label>
+                                {% if student.DIEM_CK_MongoID %}
+                                <a href="{% url 'download_pdf' mongo_id=student.DIEM_CK_MongoID %}" target="_blank" class="pdf-link-btn">
+                                    <i class="fas fa-eye me-1"></i>Xem PDF
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <!-- Save Button -->
+                        <td>
+                            <button class="action-btn save-diem-btn" data-maltc="{{ class.MALTC }}"
+                                data-masv="{{ student.MASV }}">
+                                <i class="fas fa-save me-1"></i>Lưu
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-inbox"></i>
+            </div>
+            <p>Không có sinh viên nào đăng ký lớp này</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+
+<script>
+    function showMessage(message, type = 'success') {
+        const container = document.getElementById('message-container');
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+        alertDiv.role = 'alert';
+        alertDiv.innerHTML = message + '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
+        container.appendChild(alertDiv);
+
+        setTimeout(() => {
+            alertDiv.classList.remove('show');
+            alertDiv.classList.add('hide');
+            setTimeout(() => alertDiv.remove(), 500);
+        }, 3000);
+    }
+
+    // Save grades
+    document.querySelectorAll('.save-diem-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const row = this.closest('tr');
+            const cc_input = row.querySelector('.diem-input[data-type="cc"]');
+            const gk_input = row.querySelector('.diem-input[data-type="gk"]');
+            const ck_input = row.querySelector('.diem-input[data-type="ck"]');
+
+            fetch('/instructor/grades/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({
+                    maltc_id: cc_input.dataset.maltc,
+                    masv_id: cc_input.dataset.masv,
+                    diem_cc: cc_input.value || null,
+                    diem_gk: gk_input.value || null,
+                    diem_ck: ck_input.value || null
+                })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        showMessage('Lưu điểm thành công', 'success');
+                    } else {
+                        showMessage(`Lỗi: ${data.error}`, 'danger');
+                    }
+                });
+        });
+    });
+
+    // Upload PDF
+    document.querySelectorAll('.file-input-btn').forEach(label => {
+        label.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'INPUT') return;
+        });
+
+        const fileInput = label.querySelector('.file-upload');
+        if (!fileInput) return;
+
+        fileInput.addEventListener('change', function () {
+            if (!this.files.length) return;
+
+            const row = this.closest('tr');
+            const type = this.dataset.type;
+            const formData = new FormData();
+            formData.append('pdf_file', this.files[0]);
+            formData.append('maltc_id', this.dataset.maltc);
+            formData.append('masv_id', this.dataset.masv);
+            formData.append('diem_type', type);
+
+            fetch('/instructor/upload_pdf/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: formData
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        showMessage(`Upload PDF ${type.toUpperCase()} thành công!`, 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showMessage(`Lỗi: ${data.error}`, 'danger');
+                    }
+                });
+        });
+    });
+</script>
+{% endblock %}

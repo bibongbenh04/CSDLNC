@@ -1,0 +1,359 @@
+{% extends 'academic/base.html' %}
+
+{% block title %}Chi tiết điểm{% endblock %}
+{% block page_title %}Chi tiết điểm môn {{ grade.MALTC.MAMH.TENMH }}{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #2563eb;
+        --primary-light: #3b82f6;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --neutral-50: #f9fafb;
+        --neutral-100: #f3f4f6;
+        --neutral-200: #e5e7eb;
+        --neutral-400: #9ca3af;
+        --neutral-500: #6b7280;
+        --neutral-700: #374151;
+        --neutral-900: #111827;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background-color: var(--neutral-50);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    .content-wrapper {
+        padding: 2rem;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .grade-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border: 1px solid var(--neutral-200);
+        overflow: hidden;
+    }
+
+    .grade-header {
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .grade-header h1 {
+        font-size: 1.75rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .grade-header p {
+        opacity: 0.9;
+        font-size: 1rem;
+    }
+
+    .grade-body {
+        padding: 2rem;
+    }
+
+    .section-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 0.95rem;
+    }
+
+    .grades-list {
+        display: grid;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .grade-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem;
+        background: var(--neutral-50);
+        border-radius: 8px;
+        border-left: 4px solid var(--neutral-300);
+        transition: all 0.3s ease;
+    }
+
+    .grade-item:hover {
+        background: var(--neutral-100);
+        transform: translateX(4px);
+    }
+
+    .grade-item.highlight {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+        border-left-color: var(--success);
+    }
+
+    .grade-label {
+        font-size: 0.95rem;
+        color: var(--neutral-700);
+        font-weight: 500;
+    }
+
+    .grade-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary);
+        min-width: 80px;
+        text-align: right;
+    }
+
+    .grade-item.highlight .grade-value {
+        color: var(--success);
+    }
+
+    .files-section {
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--neutral-200);
+    }
+
+    .files-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .files-table thead {
+        background: var(--neutral-100);
+    }
+
+    .files-table th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--primary);
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid var(--primary);
+    }
+
+    .files-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--neutral-200);
+    }
+
+    .files-table tbody tr:hover {
+        background: var(--neutral-50);
+    }
+
+    .file-type {
+        color: var(--neutral-600);
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .file-name {
+        color: var(--neutral-900);
+        font-weight: 600;
+    }
+
+    .file-empty {
+        color: var(--neutral-500);
+        font-style: italic;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 1rem;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+    .action-btn:hover {
+        background: var(--primary-light);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    @media (max-width: 768px) {
+        .content-wrapper {
+            padding: 1rem;
+        }
+
+        .grade-header {
+            padding: 1.5rem;
+        }
+
+        .grade-header h1 {
+            font-size: 1.25rem;
+        }
+
+        .grade-body {
+            padding: 1rem;
+        }
+
+        .files-table {
+            font-size: 0.875rem;
+        }
+
+        .files-table th,
+        .files-table td {
+            padding: 0.75rem;
+        }
+
+        .grade-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .grade-value {
+            margin-top: 0.5rem;
+            text-align: left;
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="content-wrapper">
+    <div class="grade-container">
+        <!-- HEADER -->
+        <div class="grade-header">
+            <h1><i class="bi bi-clipboard-data"></i> Chi tiết điểm số</h1>
+            <p>{{ grade.MALTC.MAMH.TENMH }}</p>
+        </div>
+
+        <!-- GRADES -->
+        <div class="grade-body">
+            <div class="section-title">
+                <i class="bi bi-list-check"></i> Điểm số
+            </div>
+
+            <div class="grades-list">
+                <div class="grade-item">
+                    <span class="grade-label">Điểm chuyên cần</span>
+                    <span class="grade-value">{{ grade.DIEM_CC|default:"-" }}</span>
+                </div>
+
+                <div class="grade-item">
+                    <span class="grade-label">Điểm giữa kỳ</span>
+                    <span class="grade-value">{{ grade.DIEM_GK|default:"-" }}</span>
+                </div>
+
+                <div class="grade-item">
+                    <span class="grade-label">Điểm cuối kỳ</span>
+                    <span class="grade-value">{{ grade.DIEM_CK|default:"-" }}</span>
+                </div>
+
+                <div class="grade-item highlight">
+                    <span class="grade-label"><strong>Điểm tổng kết</strong></span>
+                    <span class="grade-value">{{ grade.DIEM_TK|default:"-" }}</span>
+                </div>
+            </div>
+
+            <!-- FILES -->
+            <div class="files-section">
+                <div class="section-title">
+                    <i class="bi bi-file-earmark-pdf"></i> File minh chứng
+                </div>
+
+                <table class="files-table">
+                    <thead>
+                        <tr>
+                            <th>Loại</th>
+                            <th>Tên file</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- CC -->
+                        <tr>
+                            <td class="file-type">Điểm chuyên cần</td>
+                            <td>
+                                {% if cc_file %}
+                                <span class="file-name">{{ cc_file.name }}</span>
+                                {% else %}
+                                <span class="file-empty">Không có</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if cc_file %}
+                                <a href="{{ cc_file.url }}" target="_blank" class="action-btn">
+                                    <i class="bi bi-eye"></i> Xem PDF
+                                </a>
+                                {% else %}
+                                <span class="file-empty">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        <!-- GK -->
+                        <tr>
+                            <td class="file-type">Điểm giữa kỳ</td>
+                            <td>
+                                {% if gk_file %}
+                                <span class="file-name">{{ gk_file.name }}</span>
+                                {% else %}
+                                <span class="file-empty">Không có</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if gk_file %}
+                                <a href="{{ gk_file.url }}" target="_blank" class="action-btn">
+                                    <i class="bi bi-eye"></i> Xem PDF
+                                </a>
+                                {% else %}
+                                <span class="file-empty">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        <!-- CK -->
+                        <tr>
+                            <td class="file-type">Điểm cuối kỳ</td>
+                            <td>
+                                {% if ck_file %}
+                                <span class="file-name">{{ ck_file.name }}</span>
+                                {% else %}
+                                <span class="file-empty">Không có</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if ck_file %}
+                                <a href="{{ ck_file.url }}" target="_blank" class="action-btn">
+                                    <i class="bi bi-eye"></i> Xem PDF
+                                </a>
+                                {% else %}
+                                <span class="file-empty">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

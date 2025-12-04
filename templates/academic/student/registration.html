@@ -1,0 +1,254 @@
+{% extends 'academic/base.html' %}
+
+{% block title %}Đăng ký học - Sinh viên{% endblock %}
+{% block page_title %}Đăng ký học{% endblock %}
+
+{% block content %}
+<div class="container py-6">
+    <style>
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+            margin-top: 32px;
+        }
+        
+        .course-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        
+        .course-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            border-color: #0ea5e9;
+        }
+        
+        .course-header {
+            margin-bottom: 16px;
+            border-bottom: 2px solid #0ea5e9;
+            padding-bottom: 12px;
+        }
+        
+        .course-code {
+            font-size: 12px;
+            font-weight: 600;
+            color: #0ea5e9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .course-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+        
+        .course-details {
+            flex: 1;
+            margin-bottom: 16px;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            font-size: 14px;
+            color: #64748b;
+        }
+        
+        .detail-label {
+            font-weight: 500;
+            color: #475569;
+        }
+        
+        .detail-value {
+            color: #1e293b;
+            font-weight: 600;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .badge-info {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        
+        .badge-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .slot-indicator {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .slot-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .slot-label {
+            font-size: 12px;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        
+        .action-form {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-register {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: white;
+        }
+        
+        .btn-register:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+        }
+        
+        .btn-register:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .btn-unregister {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid #fca5a5;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            color: #dc2626;
+        }
+        
+        .btn-unregister:hover {
+            background: #fee2e2;
+            border-color: #dc2626;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        
+        .empty-state-text {
+            font-size: 18px;
+            color: #64748b;
+            font-weight: 500;
+        }
+    </style>
+
+    {% if classes %}
+        <div class="course-grid">
+            {% for class in classes %}
+            <div class="course-card">
+                <div class="course-header">
+                    <div class="course-code">{{ class.TENMH|truncatewords:3 }}</div>
+                    <div class="course-name">{{ class.TENMH }}</div>
+                </div>
+                
+                <div class="course-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Giảng viên:</span>
+                        <span class="detail-value">{{ class.MAGV }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Niên khóa:</span>
+                        <span class="detail-value">{{ class.NIENKHOA }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Học kỳ:</span>
+                        <span class="detail-value">{{ class.HOCKY }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Tín chỉ:</span>
+                        <span class="badge badge-info">{{ class.SOTINCHI }}</span>
+                    </div>
+                </div>
+                
+                <div class="slot-indicator">
+                    <div class="slot-item">
+                        <span class="slot-label">Đã đăng ký:</span>
+                        <span class="detail-value">{{ class.SOLUONG_DKY }}</span>
+                    </div>
+                    <div class="slot-item">
+                        <span class="slot-label">Còn chỗ:</span>
+                        {% if class.CON_CHO > 0 %}
+                            <span class="badge badge-success">{{ class.CON_CHO }}</span>
+                        {% else %}
+                            <span class="badge badge-danger">Hết chỗ</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <form method="post" class="action-form" style="margin-top: 16px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="maltc_id" value="{{ class.MALTC }}">
+                    {% if class.REGISTERED %}
+                        <button type="submit" name="action" value="unregister" class="btn-unregister">Hủy đăng ký</button>
+                    {% else %}
+                        <button type="submit" name="action" value="register" class="btn-register" {% if class.CON_CHO == 0 %}disabled{% endif %}>
+                            {% if class.CON_CHO == 0 %}Hết chỗ{% else %}Đăng ký{% endif %}
+                        </button>
+                    {% endif %}
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📚</div>
+            <div class="empty-state-text">Không có lớp học nào để đăng ký</div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
